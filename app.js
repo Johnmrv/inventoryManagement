@@ -73,6 +73,16 @@ app.use(
 // Expose flash messages and currentUser to all EJS views
 app.use(attachLocals);
 
+// Ensure MongoDB is connected on serverless environments (e.g., Vercel)
+app.use(async (req, res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Root route
 app.get('/', (req, res) => {
   if (req.session && req.session.user) {
