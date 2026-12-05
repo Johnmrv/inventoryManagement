@@ -4,7 +4,7 @@ A full-stack, database-driven **Inventory Management System** built with **Node.
 
 ## Deployed Application URL
 
-- **Live URL:** `https://your-app-name.onrender.com` *(replace with your Render/Railway URL after deployment)*
+- **Live URL:** `https://inventorymanagement-lac-seven.vercel.app`
 
 ## Key Features
 
