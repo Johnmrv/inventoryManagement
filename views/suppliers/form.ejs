@@ -1,0 +1,135 @@
+<%- include('../partials/header') %>
+
+<div class="mb-4">
+  <a href="/suppliers" class="text-decoration-none small">
+    <i class="bi bi-arrow-left me-1"></i>Back to Suppliers
+  </a>
+  <h1 class="h3 fw-bold mt-2 mb-0"><%= mode === 'edit' ? 'Edit Supplier' : 'Add New Supplier' %></h1>
+</div>
+
+<div class="card card-clean" style="max-width: 760px;">
+  <div class="card-body p-4">
+    <% if (errorMessage) { %>
+      <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle me-1"></i><%= errorMessage %>
+      </div>
+    <% } %>
+
+    <div class="alert alert-info small" role="alert">
+      <i class="bi bi-shield-lock-fill me-1"></i>
+      <strong>AES-256-GCM Field Encryption:</strong> The <em>Contact Phone</em> and <em>Confidential Account Reference</em>
+      fields are automatically encrypted on the server before being saved to MongoDB.
+    </div>
+
+    <form
+      action="<%= mode === 'edit' ? '/suppliers/' + supplier._id + '/edit' : '/suppliers' %>"
+      method="POST"
+    >
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="name" class="form-label fw-semibold">Supplier Name <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="name"
+            name="name"
+            value="<%= supplier.name || '' %>"
+            placeholder="e.g., Apex Tech Distribution Inc."
+            required
+          />
+        </div>
+
+        <div class="col-md-4">
+          <label for="companyCode" class="form-label fw-semibold">Company Code <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control text-uppercase"
+            id="companyCode"
+            name="companyCode"
+            value="<%= supplier.companyCode || '' %>"
+            placeholder="e.g., SUP-APEX"
+            required
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="contactPerson" class="form-label fw-semibold">Contact Person <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="contactPerson"
+            name="contactPerson"
+            value="<%= supplier.contactPerson || '' %>"
+            placeholder="e.g., Elena Navarro"
+            required
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="contactEmail" class="form-label fw-semibold">Contact Email <span class="text-danger">*</span></label>
+          <input
+            type="email"
+            class="form-control"
+            id="contactEmail"
+            name="contactEmail"
+            value="<%= supplier.contactEmail || '' %>"
+            placeholder="e.g., orders@apextech.example"
+            required
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="contactPhone" class="form-label fw-semibold">
+            Contact Phone <span class="text-danger">*</span>
+            <span class="badge bg-success-subtle text-success ms-1">Encrypted</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="contactPhone"
+            name="contactPhone"
+            value="<%= supplier.contactPhone || '' %>"
+            placeholder="e.g., +63 917 555 0101"
+            required
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="accountReference" class="form-label fw-semibold">
+            Confidential Account Reference
+            <span class="badge bg-success-subtle text-success ms-1">Encrypted</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="accountReference"
+            name="accountReference"
+            value="<%= supplier.accountReference || '' %>"
+            placeholder="e.g., ACCT-DEMO-9012-NET30"
+          />
+        </div>
+
+        <div class="col-12">
+          <label for="address" class="form-label fw-semibold">Business Address</label>
+          <input
+            type="text"
+            class="form-control"
+            id="address"
+            name="address"
+            value="<%= supplier.address || '' %>"
+            placeholder="e.g., 145 Innovation Ave, Makati City"
+          />
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="/suppliers" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check-lg me-1"></i><%= mode === 'edit' ? 'Save Changes' : 'Create Supplier' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

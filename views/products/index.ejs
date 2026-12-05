@@ -1,0 +1,188 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Products</h1>
+    <p class="text-muted mb-0">
+      Showing <strong><%= products.length %></strong> of <strong><%= pagination.totalItems %></strong> item(s)
+    </p>
+  </div>
+  <a href="/products/new" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Add Product
+  </a>
+</div>
+
+<!-- Search, Filter, and Sort Form -->
+<div class="card card-clean mb-4">
+  <div class="card-body">
+    <form action="/products" method="GET" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label for="search" class="form-label small fw-semibold">Search (Name or SKU)</label>
+        <input
+          type="text"
+          class="form-control"
+          id="search"
+          name="search"
+          value="<%= filters.search %>"
+          placeholder="e.g., Wireless Mouse or PRD-1001"
+        />
+      </div>
+
+      <div class="col-md-3">
+        <label for="category" class="form-label small fw-semibold">Category</label>
+        <select class="form-select" id="category" name="category">
+          <option value="">All Categories</option>
+          <% categories.forEach((cat) => { %>
+            <option value="<%= cat._id %>" <%= filters.category === cat._id.toString() ? 'selected' : '' %>>
+              <%= cat.name %> (<%= cat.code %>)
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="status" class="form-label small fw-semibold">Status</label>
+        <select class="form-select" id="status" name="status">
+          <option value="">All Statuses</option>
+          <option value="In Stock" <%= filters.status === 'In Stock' ? 'selected' : '' %>>In Stock</option>
+          <option value="Low Stock" <%= filters.status === 'Low Stock' ? 'selected' : '' %>>Low Stock</option>
+          <option value="Out of Stock" <%= filters.status === 'Out of Stock' ? 'selected' : '' %>>Out of Stock</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label for="sort" class="form-label small fw-semibold">Sort By</label>
+        <select class="form-select" id="sort" name="sort">
+          <option value="updatedDesc" <%= filters.sort === 'updatedDesc' ? 'selected' : '' %>>Recently Updated</option>
+          <option value="nameAsc" <%= filters.sort === 'nameAsc' ? 'selected' : '' %>>Name (A–Z)</option>
+          <option value="nameDesc" <%= filters.sort === 'nameDesc' ? 'selected' : '' %>>Name (Z–A)</option>
+          <option value="qtyAsc" <%= filters.sort === 'qtyAsc' ? 'selected' : '' %>>Quantity (Low to High)</option>
+          <option value="qtyDesc" <%= filters.sort === 'qtyDesc' ? 'selected' : '' %>>Quantity (High to Low)</option>
+          <option value="priceAsc" <%= filters.sort === 'priceAsc' ? 'selected' : '' %>>Price (Low to High)</option>
+          <option value="priceDesc" <%= filters.sort === 'priceDesc' ? 'selected' : '' %>>Price (High to Low)</option>
+        </select>
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm px-3">
+          <i class="bi bi-search me-1"></i>Apply Filters
+        </button>
+        <a href="/products" class="btn btn-outline-secondary btn-sm px-3">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>SKU</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th class="text-end">Qty</th>
+          <th class="text-end">Unit Price</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (products.length === 0) { %>
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              No products matched your current filter.
+            </td>
+          </tr>
+        <% } else { %>
+          <% products.forEach((item) => { %>
+            <tr>
+              <td><span class="badge bg-light text-dark border"><%= item.sku %></span></td>
+              <td>
+                <a href="/products/<%= item._id %>" class="fw-semibold text-decoration-none">
+                  <%= item.name %>
+                </a>
+              </td>
+              <td><%= item.category ? item.category.name : '—' %></td>
+              <td><%= item.supplier ? item.supplier.name : '—' %></td>
+              <td class="text-end fw-semibold"><%= item.quantity %></td>
+              <td class="text-end">&#8369;<%= Number(item.unitPrice).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></td>
+              <td>
+                <% if (item.status === 'In Stock') { %>
+                  <span class="badge bg-success">In Stock</span>
+                <% } else if (item.status === 'Low Stock') { %>
+                  <span class="badge bg-warning text-dark">Low Stock</span>
+                <% } else { %>
+                  <span class="badge bg-danger">Out of Stock</span>
+                <% } %>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="/products/<%= item._id %>" class="btn btn-outline-primary btn-sm" title="View Details">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="/products/<%= item._id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <% if (currentUser && currentUser.role === 'admin') { %>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    title="Delete"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal"
+                    data-delete-url="/products/<%= item._id %>/delete"
+                    data-delete-label="product <%= item.name %> (<%= item.sku %>)"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+      <div class="small text-muted">
+        Page <strong><%= pagination.page %></strong> of <strong><%= pagination.totalPages %></strong>
+      </div>
+      <nav aria-label="Product pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <%
+            const buildPageUrl = (p) => {
+              const params = new URLSearchParams();
+              if (filters.search) params.set('search', filters.search);
+              if (filters.category) params.set('category', filters.category);
+              if (filters.status) params.set('status', filters.status);
+              if (filters.sort) params.set('sort', filters.sort);
+              params.set('page', p);
+              return '/products?' + params.toString();
+            };
+          %>
+          <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="<%= buildPageUrl(pagination.page - 1) %>">Previous</a>
+          </li>
+          <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+            <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+              <a class="page-link" href="<%= buildPageUrl(p) %>"><%= p %></a>
+            </li>
+          <% } %>
+          <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+            <a class="page-link" href="<%= buildPageUrl(pagination.page + 1) %>">Next</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

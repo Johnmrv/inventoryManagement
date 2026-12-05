@@ -1,0 +1,146 @@
+<%- include('../partials/header') %>
+
+<div class="mb-4">
+  <a href="/products" class="text-decoration-none small">
+    <i class="bi bi-arrow-left me-1"></i>Back to Products
+  </a>
+  <h1 class="h3 fw-bold mt-2 mb-0"><%= mode === 'edit' ? 'Edit Product' : 'Add New Product' %></h1>
+</div>
+
+<div class="card card-clean">
+  <div class="card-body p-4">
+    <% if (errorMessage) { %>
+      <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle me-1"></i><%= errorMessage %>
+      </div>
+    <% } %>
+
+    <form
+      action="<%= mode === 'edit' ? '/products/' + product._id + '/edit' : '/products' %>"
+      method="POST"
+    >
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label for="sku" class="form-label fw-semibold">SKU <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control text-uppercase"
+            id="sku"
+            name="sku"
+            value="<%= product.sku || '' %>"
+            placeholder="e.g., PRD-1015"
+            required
+          />
+          <div class="form-text">Unique Stock Keeping Unit code.</div>
+        </div>
+
+        <div class="col-md-8">
+          <label for="name" class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            id="name"
+            name="name"
+            value="<%= product.name || '' %>"
+            placeholder="e.g., Ergonomic Wireless Mouse"
+            required
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+          <select class="form-select" id="category" name="category" required>
+            <option value="">Select a category...</option>
+            <% categories.forEach((cat) => { %>
+              <option
+                value="<%= cat._id %>"
+                <%= product.category && product.category.toString() === cat._id.toString() ? 'selected' : '' %>
+              >
+                <%= cat.name %> (<%= cat.code %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="supplier" class="form-label fw-semibold">Supplier <span class="text-danger">*</span></label>
+          <select class="form-select" id="supplier" name="supplier" required>
+            <option value="">Select a supplier...</option>
+            <% suppliers.forEach((sup) => { %>
+              <option
+                value="<%= sup._id %>"
+                <%= product.supplier && product.supplier.toString() === sup._id.toString() ? 'selected' : '' %>
+              >
+                <%= sup.name %> (<%= sup.companyCode %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="quantity" class="form-label fw-semibold">Quantity in Stock <span class="text-danger">*</span></label>
+          <input
+            type="number"
+            class="form-control"
+            id="quantity"
+            name="quantity"
+            min="0"
+            step="1"
+            value="<%= product.quantity !== undefined ? product.quantity : 0 %>"
+            required
+          />
+        </div>
+
+        <div class="col-md-4">
+          <label for="reorderLevel" class="form-label fw-semibold">Reorder Level <span class="text-danger">*</span></label>
+          <input
+            type="number"
+            class="form-control"
+            id="reorderLevel"
+            name="reorderLevel"
+            min="0"
+            step="1"
+            value="<%= product.reorderLevel !== undefined ? product.reorderLevel : 10 %>"
+            required
+          />
+          <div class="form-text">Triggers "Low Stock" when quantity is at or below this value.</div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="unitPrice" class="form-label fw-semibold">Unit Price (PHP) <span class="text-danger">*</span></label>
+          <input
+            type="number"
+            class="form-control"
+            id="unitPrice"
+            name="unitPrice"
+            min="0"
+            step="0.01"
+            value="<%= product.unitPrice !== undefined ? product.unitPrice : '' %>"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <div class="col-12">
+          <label for="description" class="form-label fw-semibold">Description</label>
+          <textarea
+            class="form-control"
+            id="description"
+            name="description"
+            rows="3"
+            placeholder="Optional product notes or specifications..."
+          ><%= product.description || '' %></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="/products" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check-lg me-1"></i><%= mode === 'edit' ? 'Save Changes' : 'Create Product' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

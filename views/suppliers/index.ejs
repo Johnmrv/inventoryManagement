@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Suppliers</h1>
+    <p class="text-muted mb-0">
+      Supplier contact phones and account references are protected at rest with <strong>AES-256-GCM</strong> encryption.
+    </p>
+  </div>
+  <% if (currentUser && currentUser.role === 'admin') { %>
+    <a href="/suppliers/new" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Add Supplier
+    </a>
+  <% } %>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Code</th>
+          <th>Supplier Name</th>
+          <th>Contact Person</th>
+          <th>Email</th>
+          <th>
+            Phone <i class="bi bi-shield-lock-fill text-success" title="AES-256-GCM encrypted at rest"></i>
+          </th>
+          <th class="text-end">Products</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (suppliers.length === 0) { %>
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">No suppliers found.</td>
+          </tr>
+        <% } else { %>
+          <% suppliers.forEach((sup) => { %>
+            <tr>
+              <td><span class="badge bg-light text-dark border"><%= sup.companyCode %></span></td>
+              <td>
+                <a href="/suppliers/<%= sup._id %>" class="fw-semibold text-decoration-none">
+                  <%= sup.name %>
+                </a>
+              </td>
+              <td><%= sup.contactPerson %></td>
+              <td><%= sup.contactEmail %></td>
+              <td><%= sup.decryptedPhone %></td>
+              <td class="text-end">
+                <span class="badge bg-primary"><%= countMap[sup._id.toString()] || 0 %></span>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="/suppliers/<%= sup._id %>" class="btn btn-outline-primary btn-sm" title="View Details">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <% if (currentUser && currentUser.role === 'admin') { %>
+                  <a href="/suppliers/<%= sup._id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    title="Delete"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal"
+                    data-delete-url="/suppliers/<%= sup._id %>/delete"
+                    data-delete-label="supplier <%= sup.name %>"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

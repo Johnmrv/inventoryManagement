@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Categories</h1>
+    <p class="text-muted mb-0">Organize inventory items into structured product groups.</p>
+  </div>
+  <% if (currentUser && currentUser.role === 'admin') { %>
+    <a href="/categories/new" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Add Category
+    </a>
+  <% } %>
+</div>
+
+<div class="card card-clean">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Code</th>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th class="text-end">Products</th>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <th class="text-end">Actions</th>
+          <% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (categories.length === 0) { %>
+          <tr>
+            <td colspan="<%= currentUser && currentUser.role === 'admin' ? 5 : 4 %>" class="text-center text-muted py-4">
+              No categories found.
+            </td>
+          </tr>
+        <% } else { %>
+          <% categories.forEach((cat) => { %>
+            <tr>
+              <td><span class="badge bg-light text-dark border"><%= cat.code %></span></td>
+              <td class="fw-semibold"><%= cat.name %></td>
+              <td class="text-muted"><%= cat.description || '—' %></td>
+              <td class="text-end">
+                <a href="/products?category=<%= cat._id %>" class="badge bg-primary text-decoration-none">
+                  <%= countMap[cat._id.toString()] || 0 %> item(s)
+                </a>
+              </td>
+              <% if (currentUser && currentUser.role === 'admin') { %>
+                <td class="text-end text-nowrap">
+                  <a href="/categories/<%= cat._id %>/edit" class="btn btn-outline-secondary btn-sm" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    title="Delete"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal"
+                    data-delete-url="/categories/<%= cat._id %>/delete"
+                    data-delete-label="category <%= cat.name %>"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              <% } %>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

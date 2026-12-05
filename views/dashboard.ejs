@@ -1,0 +1,172 @@
+<%- include('partials/header') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Inventory Dashboard</h1>
+    <p class="text-muted mb-0">
+      Welcome, <strong><%= currentUser.fullName %></strong> (<%= currentUser.role.toUpperCase() %>). Here is your stock overview.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/products/new" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Add Product
+    </a>
+    <a href="/products" class="btn btn-outline-secondary">
+      <i class="bi bi-boxes me-1"></i>View All Products
+    </a>
+  </div>
+</div>
+
+<!-- Summary Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Total Products</span>
+          <i class="bi bi-boxes fs-4 text-primary"></i>
+        </div>
+        <div class="h2 fw-bold mb-1"><%= stats.totalProducts %></div>
+        <div class="small text-muted"><%= stats.totalUnits.toLocaleString() %> total units in stock</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Inventory Value</span>
+          <i class="bi bi-cash-stack fs-4 text-success"></i>
+        </div>
+        <div class="h2 fw-bold mb-1">&#8369;<%= stats.totalValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+        <div class="small text-muted"><%= stats.inStockCount %> healthy stock items</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Low / Out of Stock</span>
+          <i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
+        </div>
+        <div class="h2 fw-bold mb-1"><%= stats.lowStockCount + stats.outOfStockCount %></div>
+        <div class="small text-muted">
+          <span class="text-warning fw-semibold"><%= stats.lowStockCount %> Low</span> &bull;
+          <span class="text-danger fw-semibold"><%= stats.outOfStockCount %> Out</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase">Catalog Setup</span>
+          <i class="bi bi-diagram-3 fs-4 text-info"></i>
+        </div>
+        <div class="h2 fw-bold mb-1"><%= stats.totalCategories %> / <%= stats.totalSuppliers %></div>
+        <div class="small text-muted">Categories / Suppliers</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Low Stock Alerts -->
+  <div class="col-lg-5">
+    <div class="card card-clean h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-bell-fill text-warning me-2"></i>Stock Alerts
+        </h2>
+        <a href="/products?status=Low+Stock" class="small text-decoration-none">Filter Low Stock</a>
+      </div>
+      <div class="card-body p-0">
+        <% if (alertProducts.length === 0) { %>
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-check-circle text-success fs-3 d-block mb-2"></i>
+            All products are above their reorder levels.
+          </div>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% alertProducts.forEach((item) => { %>
+              <a href="/products/<%= item._id %>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-semibold"><%= item.name %></div>
+                  <div class="small text-muted">
+                    <%= item.sku %> &bull; <%= item.category ? item.category.name : 'Uncategorized' %>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <span class="badge <%= item.status === 'Out of Stock' ? 'bg-danger' : 'bg-warning text-dark' %>">
+                    <%= item.quantity %> left
+                  </span>
+                  <div class="small text-muted">Min: <%= item.reorderLevel %></div>
+                </div>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recently Updated Products -->
+  <div class="col-lg-7">
+    <div class="card card-clean h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-clock-history text-primary me-2"></i>Recently Updated Products
+        </h2>
+        <a href="/products" class="small text-decoration-none">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th class="text-end">Qty</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentProducts.length === 0) { %>
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">No products found yet.</td>
+              </tr>
+            <% } else { %>
+              <% recentProducts.forEach((item) => { %>
+                <tr>
+                  <td>
+                    <a href="/products/<%= item._id %>" class="fw-semibold text-decoration-none">
+                      <%= item.name %>
+                    </a>
+                    <div class="small text-muted"><%= item.sku %></div>
+                  </td>
+                  <td><%= item.category ? item.category.name : '—' %></td>
+                  <td class="text-end fw-semibold"><%= item.quantity %></td>
+                  <td>
+                    <% if (item.status === 'In Stock') { %>
+                      <span class="badge bg-success">In Stock</span>
+                    <% } else if (item.status === 'Low Stock') { %>
+                      <span class="badge bg-warning text-dark">Low Stock</span>
+                    <% } else { %>
+                      <span class="badge bg-danger">Out of Stock</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,48 @@
+  </main>
+
+  <footer class="bg-white border-top py-3 mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center text-muted small">
+      <span>StockFlow Inventory Management System</span>
+      <span>Node.js &bull; Express &bull; MongoDB &bull; Mongoose &bull; EJS</span>
+    </div>
+  </footer>
+
+  <!-- Reusable Delete Confirmation Modal -->
+  <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title text-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0" id="confirmDeleteMessage">Are you sure you want to delete this record?</p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <form id="confirmDeleteForm" method="POST" action="">
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const deleteModal = document.getElementById('confirmDeleteModal');
+    if (deleteModal) {
+      deleteModal.addEventListener('show.bs.modal', function (event) {
+        const trigger = event.relatedTarget;
+        const actionUrl = trigger.getAttribute('data-delete-url');
+        const itemLabel = trigger.getAttribute('data-delete-label') || 'this record';
+        document.getElementById('confirmDeleteForm').setAttribute('action', actionUrl);
+        document.getElementById('confirmDeleteMessage').textContent =
+          'Are you sure you want to permanently delete ' + itemLabel + '? This action cannot be undone.';
+      });
+    }
+  </script>
+</body>
+</html>

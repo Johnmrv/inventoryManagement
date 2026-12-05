@@ -1,0 +1,176 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <a href="/products" class="text-decoration-none small">
+      <i class="bi bi-arrow-left me-1"></i>Back to Products
+    </a>
+    <h1 class="h3 fw-bold mt-2 mb-1"><%= product.name %></h1>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-light text-dark border"><%= product.sku %></span>
+      <% if (product.status === 'In Stock') { %>
+        <span class="badge bg-success">In Stock</span>
+      <% } else if (product.status === 'Low Stock') { %>
+        <span class="badge bg-warning text-dark">Low Stock</span>
+      <% } else { %>
+        <span class="badge bg-danger">Out of Stock</span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="/products/<%= product._id %>/edit" class="btn btn-outline-primary">
+      <i class="bi bi-pencil me-1"></i>Edit Product
+    </a>
+    <% if (currentUser && currentUser.role === 'admin') { %>
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        data-bs-toggle="modal"
+        data-bs-target="#confirmDeleteModal"
+        data-delete-url="/products/<%= product._id %>/delete"
+        data-delete-label="product <%= product.name %> (<%= product.sku %>)"
+      >
+        <i class="bi bi-trash me-1"></i>Delete
+      </button>
+    <% } %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Product Information -->
+  <div class="col-lg-7">
+    <div class="card card-clean mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-info-circle me-2 text-primary"></i>Product Information</h2>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">SKU</dt>
+          <dd class="col-sm-8 fw-semibold"><%= product.sku %></dd>
+
+          <dt class="col-sm-4 text-muted">Quantity in Stock</dt>
+          <dd class="col-sm-8 fw-bold fs-5"><%= product.quantity %> unit(s)</dd>
+
+          <dt class="col-sm-4 text-muted">Reorder Level</dt>
+          <dd class="col-sm-8"><%= product.reorderLevel %> unit(s)</dd>
+
+          <dt class="col-sm-4 text-muted">Unit Price</dt>
+          <dd class="col-sm-8">&#8369;<%= Number(product.unitPrice).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
+
+          <dt class="col-sm-4 text-muted">Total Stock Value</dt>
+          <dd class="col-sm-8 fw-semibold text-success">
+            &#8369;<%= (Number(product.quantity) * Number(product.unitPrice)).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+          </dd>
+
+          <dt class="col-sm-4 text-muted">Description</dt>
+          <dd class="col-sm-8"><%= product.description || 'No description provided.' %></dd>
+
+          <dt class="col-sm-4 text-muted">Created By</dt>
+          <dd class="col-sm-8">
+            <%= product.createdBy ? product.createdBy.fullName + ' (' + product.createdBy.role + ')' : 'System' %>
+          </dd>
+
+          <dt class="col-sm-4 text-muted">Last Updated</dt>
+          <dd class="col-sm-8 mb-0">
+            <%= product.updatedAt.toLocaleString() %>
+            <% if (product.updatedBy) { %>
+              by <strong><%= product.updatedBy.fullName %></strong>
+            <% } %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Quick Stock Adjustment -->
+    <div class="card card-clean">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-arrow-left-right me-2 text-primary"></i>Quick Stock Adjustment</h2>
+      </div>
+      <div class="card-body">
+        <form action="/products/<%= product._id %>/stock" method="POST" class="row g-2 align-items-end">
+          <div class="col-sm-4">
+            <label for="action" class="form-label small fw-semibold">Movement</label>
+            <select class="form-select" id="action" name="action" required>
+              <option value="in">Stock In (+)</option>
+              <option value="out">Stock Out (-)</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label for="amount" class="form-label small fw-semibold">Quantity</label>
+            <input type="number" class="form-control" id="amount" name="amount" min="1" value="1" required />
+          </div>
+          <div class="col-sm-4">
+            <button type="submit" class="btn btn-primary w-100">Update Stock</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Populated Related Records -->
+  <div class="col-lg-5">
+    <!-- Category Card (via Mongoose populate) -->
+    <div class="card card-clean mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-tag-fill me-2 text-info"></i>Related Category
+          <span class="badge bg-light text-muted border ms-1 fw-normal">populated</span>
+        </h2>
+      </div>
+      <div class="card-body">
+        <% if (product.category) { %>
+          <h3 class="h6 fw-bold mb-1"><%= product.category.name %></h3>
+          <div class="small text-muted mb-2">Code: <code><%= product.category.code %></code></div>
+          <p class="small mb-0"><%= product.category.description || 'No description.' %></p>
+        <% } else { %>
+          <p class="text-muted small mb-0">Category record not found.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Supplier Card (via Mongoose populate + AES-256-GCM decryption) -->
+    <div class="card card-clean">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-truck me-2 text-success"></i>Related Supplier
+          <span class="badge bg-light text-muted border ms-1 fw-normal">populated</span>
+        </h2>
+        <% if (supplier) { %>
+          <a href="/suppliers/<%= supplier._id %>" class="small text-decoration-none">View Supplier</a>
+        <% } %>
+      </div>
+      <div class="card-body">
+        <% if (supplier) { %>
+          <h3 class="h6 fw-bold mb-1"><%= supplier.name %></h3>
+          <div class="small text-muted mb-3">Code: <code><%= supplier.companyCode %></code></div>
+          <dl class="row small mb-0">
+            <dt class="col-5 text-muted">Contact Person</dt>
+            <dd class="col-7"><%= supplier.contactPerson %></dd>
+
+            <dt class="col-5 text-muted">Email</dt>
+            <dd class="col-7"><%= supplier.contactEmail %></dd>
+
+            <dt class="col-5 text-muted">
+              Phone <i class="bi bi-shield-lock-fill text-success" title="Encrypted at rest with AES-256-GCM"></i>
+            </dt>
+            <dd class="col-7 fw-semibold"><%= supplier.decryptedPhone %></dd>
+
+            <dt class="col-5 text-muted">
+              Account Ref <i class="bi bi-shield-lock-fill text-success" title="Encrypted at rest with AES-256-GCM"></i>
+            </dt>
+            <dd class="col-7 mb-0"><%= supplier.decryptedAccountReference || '—' %></dd>
+          </dl>
+          <div class="mt-3 pt-2 border-top small text-muted">
+            <i class="bi bi-lock-fill text-success me-1"></i>
+            Supplier phone and account reference are decrypted on the server from AES-256-GCM ciphertext.
+          </div>
+        <% } else { %>
+          <p class="text-muted small mb-0">Supplier record not found.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
